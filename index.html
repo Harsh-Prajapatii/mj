@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>You & me — forever</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Preloader Styles */
+        .preloader {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffd6e8 50%, #ffb3d9 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .preloader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .preloader-text {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.5rem;
+            color: #ff1493;
+            font-weight: 600;
+            margin-bottom: 3rem;
+            text-align: center;
+            padding: 0 2rem;
+        }
+
+        .hearts-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 2rem;
+            animation: floatUpPreloader 3s ease-in infinite;
+            opacity: 0;
+        }
+
+        .floating-heart:nth-child(1) { left: 10%; animation-delay: 0s; font-size: 1.5rem; }
+        .floating-heart:nth-child(2) { left: 25%; animation-delay: 0.5s; font-size: 2rem; }
+        .floating-heart:nth-child(3) { left: 40%; animation-delay: 1s; font-size: 1.8rem; }
+        .floating-heart:nth-child(4) { left: 55%; animation-delay: 1.5s; font-size: 2.2rem; }
+        .floating-heart:nth-child(5) { left: 70%; animation-delay: 2s; font-size: 1.6rem; }
+        .floating-heart:nth-child(6) { left: 85%; animation-delay: 2.5s; font-size: 1.9rem; }
+        .floating-heart:nth-child(7) { left: 15%; animation-delay: 0.8s; font-size: 1.7rem; }
+        .floating-heart:nth-child(8) { left: 60%; animation-delay: 1.2s; font-size: 2.1rem; }
+
+        @keyframes floatUpPreloader {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-350px) scale(1.2); opacity: 0; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffd6e8 50%, #ffb3d9 100%);
+            position: relative;
+            overflow: hidden;
+            touch-action: pan-y pinch-zoom;
+        }
+
+        .background-quote {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 700;
+            font-style: italic;
+            z-index: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .background-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            opacity: 0.15;
+            z-index: 2;
+        }
+
+        .bg-heart {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatUp 15s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem 4rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.2);
+            text-align: center;
+            z-index: 10;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #ff1493;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 60px;
+            align-items: center;
+            position: relative;
+        }
+
+        button {
+            padding: 0.75rem 2.5rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.4);
+        }
+
+        /* No button dynamic positioning - start as static */
+        #noBtn {
+            background: #f0f0f0;
+            color: #666;
+            border: 2px solid #ddd;
+            min-width: 120px;
+            position: static;
+            transition: left 0.2s ease, top 0.2s ease, background 0.2s;
+            z-index: 999;
+        }
+
+        #noBtn:hover {
+            background: #e8e8e8;
+        }
+
+        /* Placeholder to keep layout stable when noBtn becomes fixed */
+        #noPlaceholder {
+            display: none;
+            padding: 0.75rem 2.5rem;
+            visibility: hidden;
+            min-width: 120px;
+            white-space: nowrap;
+            border: 2px solid transparent;
+            pointer-events: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 182, 193, 0.8);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .modal-content {
+            position: relative;
+            background: white;
+            margin: 12% auto;
+            padding: 2.5rem;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(255, 105, 180, 0.3);
+            animation: scaleUp 0.4s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #ff1493;
+            background: #f0f0f0;
+            transform: rotate(90deg);
+        }
+
+        .modal-gif {
+            width: 180px;
+            height: 180px;
+            margin: 1rem auto 1.5rem;
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(1); }
+        }
+
+        .modal-message {
+            font-size: 1.8rem;
+            color: #ff1493;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .modal-subtitle {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .confetti-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: fall 3s linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .background-quote { font-size: 2rem; }
+            .container { padding: 2rem 1.5rem; }
+            h2 { font-size: 1.5rem; }
+            h1 { font-size: 1.7rem; }
+            .subtitle { font-size: 0.9rem; }
+            button { padding: 0.65rem 1.5rem; font-size: 0.95rem; }
+            #noBtn, #noPlaceholder { min-width: 100px; }
+            .modal-content { margin: 20% auto; padding: 2rem; }
+            .modal-message { font-size: 1.5rem; }
+            .modal-gif { width: 150px; height: 150px; }
+        }
+
+        @media (max-width: 480px) {
+            .buttons { gap: 0.8rem; }
+            button { padding: 0.6rem 1rem; }
+            #noBtn, #noPlaceholder { min-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-text">Preparing something special for you…</div>
+        <div class="hearts-container">
+            <div class="floating-heart">❤️</div>
+            <div class="floating-heart">💕</div>
+            <div class="floating-heart">💖</div>
+            <div class="floating-heart">💗</div>
+            <div class="floating-heart">💝</div>
+            <div class="floating-heart">💓</div>
+            <div class="floating-heart">❤️</div>
+            <div class="floating-heart">💕</div>
+        </div>
+    </div>
+
+    <div class="background-quote">My heart chose you</div>
+    <div class="background-hearts" id="bgHearts"></div>
+
+    <!-- Main container -->
+    <div class="container">
+        <h2>Jayshree 🦚 </h2>
+        <h1>will you be my Valentine?</h1>
+        <p class="subtitle">You make every day brighter ✨</p>
+        
+        <div class="buttons">
+            <button id="yesBtn">YES</button>
+            <button id="noBtn">NO</button>
+            <span id="noPlaceholder">NO</span>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeBtn">&times;</span>
+            <div class="confetti-container" id="confettiContainer"></div>
+            
+            <div class="modal-gif">
+                <svg width="180" height="180" viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff1493;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ff69b4;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M100,170 L30,100 Q10,80 10,60 Q10,30 35,20 Q60,10 80,30 Q90,40 100,50 Q110,40 120,30 Q140,10 165,20 Q190,30 190,60 Q190,80 170,100 Z" 
+                          fill="url(#heartGradient)" 
+                          stroke="#fff" 
+                          stroke-width="4">
+                        <animateTransform attributeName="transform" attributeType="XML" type="scale" values="1;1.2;1;1.2;1" dur="1.5s" repeatCount="indefinite" additive="sum"/>
+                    </path>
+                </svg>
+            </div>
+            
+            <div class="modal-message">You're my everything ❤️</div>
+            <div class="modal-subtitle">You're the best thing that's ever happened to me 💕</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Hide preloader after 3 seconds
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    document.getElementById('preloader').classList.add('hidden');
+                }, 3000);
+            });
+
+            // Background hearts
+            const bgHearts = document.getElementById('bgHearts');
+            for (let i = 0; i < 12; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 2 + 1) + 'rem';
+                bgHearts.appendChild(heart);
+            }
+
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const noPlaceholder = document.getElementById('noPlaceholder');
+            const modal = document.getElementById('myModal');
+            const closeBtn = document.getElementById('closeBtn');
+            const confettiContainer = document.getElementById('confettiContainer');
+
+            // NO button texts
+            const noTexts = ['NO', 'Are you sure?', 'Really?', 'Think again!', 'Please?', 'Pretty please? 🥺'];
+            let noClickCount = 0;
+            let isNoButtonFloating = false;
+
+            // Function to get safe boundaries with extra safety margin
+            function getSafeBoundaries() {
+                const btnRect = noBtn.getBoundingClientRect();
+                const btnWidth = btnRect.width;
+                const btnHeight = btnRect.height;
+
+                // Larger padding for small screens to ensure button is always visible
+                const padding = 20;
+                
+                // Calculate maximum allowed positions
+                let maxX = window.innerWidth - btnWidth - padding;
+                let maxY = window.innerHeight - btnHeight - padding;
+                let minX = padding;
+                let minY = padding;
+
+                // Ensure max boundaries are not less than min boundaries
+                if (maxX < minX) {
+                    // Screen is very narrow, center the button horizontally
+                    minX = Math.max(5, (window.innerWidth - btnWidth) / 2);
+                    maxX = minX;
+                }
+                
+                if (maxY < minY) {
+                    // Screen is very short, center vertically
+                    minY = Math.max(5, (window.innerHeight - btnHeight) / 2);
+                    maxY = minY;
+                }
+
+                return { minX, maxX, minY, maxY, btnWidth, btnHeight };
+            }
+
+            // Function to ensure button stays within viewport
+            function clampButtonPosition() {
+                if (!isNoButtonFloating || noBtn.style.position !== 'fixed') return;
+                
+                const bounds = getSafeBoundaries();
+                let currentLeft = parseFloat(noBtn.style.left);
+                let currentTop = parseFloat(noBtn.style.top);
+                
+                // If current position is invalid, set to center
+                if (isNaN(currentLeft)) {
+                    currentLeft = (window.innerWidth - bounds.btnWidth) / 2;
+                }
+                if (isNaN(currentTop)) {
+                    currentTop = (window.innerHeight - bounds.btnHeight) / 2;
+                }
+                
+                // Clamp to safe bounds
+                let newLeft = Math.max(bounds.minX, Math.min(currentLeft, bounds.maxX));
+                let newTop = Math.max(bounds.minY, Math.min(currentTop, bounds.maxY));
+                
+                noBtn.style.left = newLeft + 'px';
+                noBtn.style.top = newTop + 'px';
+            }
+
+            function moveNoButton() {
+                // First time activation: switch to fixed and show placeholder
+                if (!isNoButtonFloating) {
+                    isNoButtonFloating = true;
+                    noPlaceholder.style.display = 'inline-block';
+                    
+                    // Copy computed styles to placeholder
+                    const computedStyle = window.getComputedStyle(noBtn);
+                    noPlaceholder.style.padding = computedStyle.padding;
+                    noPlaceholder.style.fontSize = computedStyle.fontSize;
+                    noPlaceholder.style.minWidth = computedStyle.minWidth;
+                    
+                    // Get initial position before making it fixed
+                    const initialRect = noBtn.getBoundingClientRect();
+                    
+                    // Switch to fixed positioning at current location first
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.left = initialRect.left + 'px';
+                    noBtn.style.top = initialRect.top + 'px';
+                    noBtn.style.transition = 'left 0.2s ease, top 0.2s ease, background 0.2s';
+                    noBtn.style.zIndex = '1000';
+                    
+                    // Small delay before first move to ensure transition works
+                    setTimeout(() => {
+                        moveToRandomPosition();
+                    }, 50);
+                } else {
+                    moveToRandomPosition();
+                }
+            }
+            
+            function moveToRandomPosition() {
+                // Cycle text
+                noClickCount++;
+                if (noClickCount < noTexts.length) {
+                    noBtn.textContent = noTexts[noClickCount];
+                } else {
+                    noBtn.textContent = noTexts[noTexts.length-1];
+                }
+
+                // Get fresh boundaries after text change
+                const bounds = getSafeBoundaries();
+                
+                // Generate random position within bounds
+                let randomX, randomY;
+                
+                if (bounds.maxX > bounds.minX) {
+                    randomX = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
+                } else {
+                    randomX = bounds.minX;
+                }
+                
+                if (bounds.maxY > bounds.minY) {
+                    randomY = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
+                } else {
+                    randomY = bounds.minY;
+                }
+                
+                // Ensure values are within bounds (extra safety)
+                randomX = Math.max(bounds.minX, Math.min(randomX, bounds.maxX));
+                randomY = Math.max(bounds.minY, Math.min(randomY, bounds.maxY));
+                
+                // Apply new position
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            }
+
+            // Event listeners with safety checks
+            noBtn.addEventListener('mouseenter', (e) => {
+                e.preventDefault();
+                moveNoButton();
+            });
+
+            noBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                moveNoButton();
+            });
+
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                moveNoButton();
+            }, { passive: false });
+
+            // Yes button action
+            yesBtn.addEventListener('click', () => {
+                modal.style.display = 'block';
+                createConfetti();
+            });
+
+            // Close modal
+            closeBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+                confettiContainer.innerHTML = '';
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    confettiContainer.innerHTML = '';
+                }
+            });
+
+            // Confetti hearts
+            function createConfetti() {
+                confettiContainer.innerHTML = '';
+                for (let i = 0; i < 24; i++) {
+                    setTimeout(() => {
+                        const heart = document.createElement('div');
+                        heart.className = 'confetti-heart';
+                        heart.textContent = ['❤️', '💕', '💖', '💗', '💝'][Math.floor(Math.random() * 5)];
+                        heart.style.left = Math.random() * 100 + '%';
+                        heart.style.animationDelay = (Math.random() * 0.5) + 's';
+                        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                        heart.style.fontSize = (Math.random() * 1.2 + 1) + 'rem';
+                        confettiContainer.appendChild(heart);
+                    }, i * 60);
+                }
+            }
+
+            // Window resize: ensure button stays visible
+            window.addEventListener('resize', () => {
+                if (isNoButtonFloating) {
+                    // Small delay to let DOM update
+                    setTimeout(clampButtonPosition, 10);
+                }
+            });
+
+            // Orientation change for mobile
+            window.addEventListener('orientationchange', () => {
+                if (isNoButtonFloating) {
+                    setTimeout(clampButtonPosition, 100);
+                }
+            });
+
+            // Additional safety: check position after any scroll (just in case)
+            window.addEventListener('scroll', () => {
+                if (isNoButtonFloating) {
+                    clampButtonPosition();
+                }
+            });
+
+            // Final safety: check position after a short delay when floating starts
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.attributeName === 'style' && isNoButtonFloating) {
+                        clampButtonPosition();
+                    }
+                });
+            });
+            
+            observer.observe(noBtn, { attributes: true, attributeFilter: ['style'] });
+        })();
+    </script>
+</body>
+</html>
